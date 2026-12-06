@@ -9,7 +9,6 @@ on:
 
 permissions:
   contents: read
-  packages: read
 
 concurrency:
   group: homey-release
@@ -33,11 +32,6 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
-      - name: Configure GitHub Packages authentication
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN || github.token }}
-        run: npm config set '//npm.pkg.github.com/:_authToken' '${NODE_AUTH_TOKEN}' --location=project
-
       - name: Verify tag matches app version
         env:
           TAG: ${{ github.ref_name }}
@@ -46,8 +40,6 @@ jobs:
           test "$TAG" = "v$app_version"
 
       - name: Install dependencies
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN || github.token }}
         run: npm ci --ignore-scripts
 
       - name: Build
@@ -55,16 +47,12 @@ jobs:
 
       - name: Validate release
         uses: athombv/github-action-homey-app-validate@master
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN || github.token }}
         with:
           level: publish
 
       - name: Publish to Homey App Store
         id: publish
         uses: athombv/github-action-homey-app-publish@master
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN || github.token }}
         with:
           personal_access_token: ${{ secrets.HOMEY_PAT }}
 
@@ -81,7 +69,6 @@ jobs:
     environment: homey-app-store
     permissions:
       contents: write
-      packages: read
 
     steps:
       - name: Check out main
@@ -96,14 +83,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
-      - name: Configure GitHub Packages authentication
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN || github.token }}
-        run: npm config set '//npm.pkg.github.com/:_authToken' '${NODE_AUTH_TOKEN}' --location=project
-
       - name: Install latest holiday data
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN || github.token }}
         run: npm install --save-exact @balmli/homey-public-holidays@latest --ignore-scripts
 
       - name: Get release year
@@ -132,8 +112,6 @@ jobs:
           '
 
       - name: Install locked dependencies
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN || github.token }}
         run: npm ci --ignore-scripts
 
       - name: Build
@@ -141,8 +119,6 @@ jobs:
 
       - name: Validate release
         uses: athombv/github-action-homey-app-validate@master
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN || github.token }}
         with:
           level: publish
 
@@ -160,8 +136,6 @@ jobs:
       - name: Publish to Homey App Store
         id: publish
         uses: athombv/github-action-homey-app-publish@master
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN || github.token }}
         with:
           personal_access_token: ${{ secrets.HOMEY_PAT }}
 
