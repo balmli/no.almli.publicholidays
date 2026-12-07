@@ -31,7 +31,7 @@ npm run build
 
 There is currently no automated test suite. For changes to Homey metadata or Flow cards, also run `npx homey app validate` when the Homey CLI and its required credentials are available. Report any validation that could not be run.
 
-GitHub Actions runs the TypeScript build and Homey `publish`-level validation for pushes to `main` and pull requests. Versioning and publishing are separate manual workflows. Publishing requires the `HOMEY_PAT` secret and must only be triggered when explicitly requested.
+GitHub Actions runs the TypeScript build and Homey `publish`-level validation for pushes to `main` and pull requests. It calls the shared workflow `homey-app.yml` in https://github.com/balmli/.github, which also audits production dependencies (`npm audit --omit=dev --audit-level=high`). Change the shared checks there, not in this repository. Versioning and publishing are separate manual workflows. Publishing requires the `HOMEY_PAT` secret and must only be triggered when explicitly requested.
 
 All dependencies, including `@balmli` packages, are installed from the public npm registry (npmjs.org). Do not add GitHub Packages registries or package tokens to `.npmrc` or the workflows.
 
